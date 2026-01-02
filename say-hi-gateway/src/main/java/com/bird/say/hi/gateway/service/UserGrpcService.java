@@ -1,11 +1,11 @@
 package com.bird.say.hi.gateway.service;
 
-import com.bird.say.hi.common.stub.UserServiceStub;
 import com.bird.say.hi.gateway.controller.request.RegisterRequest;
 import com.bird.say.hi.gateway.controller.response.RegisterResponse;
 import com.bird.say.hi.gateway.model.UserInfo;
 import com.bird.say.hi.gateway.common.BusinessException;
 import com.bird.say.hi.sdk.common.ErrorCode;
+import com.bird.say.hi.user.service.UserService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -14,8 +14,8 @@ import cn.dev33.satoken.stp.StpUtil;
 
 /**
  * <p>
- * User gRPC客户端服务
- * 使用common模块的UserServiceStub封装，简化调用逻辑
+ * User 服务
+ * 直接调用 UserService 处理业务逻辑
  * </p>
  *
  * @author Bird
@@ -25,7 +25,7 @@ import cn.dev33.satoken.stp.StpUtil;
 @Service
 public class UserGrpcService {
     @Resource
-    private UserServiceStub userServiceStub;
+    private UserService userService;
 
     /**
      * 用户注册
@@ -34,8 +34,8 @@ public class UserGrpcService {
      * @return 注册响应
      */
     public RegisterResponse register(RegisterRequest request) {
-        // 使用UserServiceStub调用用户服务
-        com.bird.say.hi.im.sdk.RegisterResponse register = userServiceStub.register(request.getUsername(), request.getPassword(), null);
+        // 直接调用 UserService
+        com.bird.say.hi.im.sdk.RegisterResponse register = userService.register(request.getUsername(), request.getPassword(), null);
 
         // 检查错误码，使用error_code.proto中的定义
         if (register == null || register.getErrorCode() != ErrorCode.SUCCESS) {
